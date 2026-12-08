@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://diopahmadoulkhadim.github.io/anita-coiffuree/sitemap.xml
