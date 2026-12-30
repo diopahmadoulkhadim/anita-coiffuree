@@ -16,6 +16,12 @@ function openWhatsApp(event, sourceForm = null) {
   return true;
 }
 
+const today = new Date();
+const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+document.querySelectorAll('input[type="date"][name="date"]').forEach(input => {
+  input.min = localToday;
+});
+
 document.querySelectorAll("[data-whatsapp-form]").forEach(form => {
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -30,32 +36,41 @@ document.querySelectorAll("[data-whatsapp-form]").forEach(form => {
 const nav = document.querySelector(".navbar");
 window.addEventListener("scroll", () => nav?.classList.toggle("sticky-shadow", window.scrollY > 20));
 
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add("visible");
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: .12 });
-document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+if ("IntersectionObserver" in window) {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: .12 });
+  document.querySelectorAll(".reveal").forEach(element => observer.observe(element));
+} else {
+  document.querySelectorAll(".reveal").forEach(element => element.classList.add("visible"));
+}
 
 document.querySelectorAll(".gallery-item").forEach(item => {
   item.addEventListener("click", () => {
     const img = item.querySelector("img");
     const modalImage = document.querySelector("#galleryModalImage");
-    if (modalImage && img) {
+    const modalElement = document.querySelector("#galleryModal");
+    if (modalImage && img && modalElement && window.bootstrap) {
       modalImage.src = img.src;
       modalImage.alt = img.alt;
-      new bootstrap.Modal(document.getElementById("galleryModal")).show();
+      bootstrap.Modal.getOrCreateInstance(modalElement).show();
     }
   });
 });
 
 document.querySelectorAll(".filter-btn").forEach(button => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".filter-btn").forEach(btn => btn.classList.remove("active"));
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.classList.remove("active");
+      btn.setAttribute("aria-pressed", "false");
+    });
     button.classList.add("active");
+    button.setAttribute("aria-pressed", "true");
     const filter = button.dataset.filter;
     document.querySelectorAll(".gallery-filter-item").forEach(item => {
       item.style.display = filter === "all" || item.dataset.category === filter ? "" : "none";
